@@ -1,0 +1,30 @@
+# Dependencias y salidas generadas
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Logs y archivos del sistema/editor
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Terraform (la infraestructura se añadirá en una tarea posterior)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Informes locales de despliegue
+reports/
+backups/

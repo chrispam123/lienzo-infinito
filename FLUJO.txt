@@ -1,0 +1,107 @@
+Sí, tu idea es correcta y encaja muy bien con este proyecto:
+
+```text
+Usuario
+  ↓ HTTPS
+CloudFront
+  ↓ OAC privado
+S3
+  ├── aplicación React compilada
+  ├── manifest/content
+  └── imágenes, reels y vídeos
+```
+
+S3 almacenaría los archivos y CloudFront los distribuiría desde ubicaciones cercanas al usuario. El bucket debe permanecer privado y CloudFront accedería mediante OAC; no usaría el endpoint público de S3. ([Amazon CloudFront][1])
+
+### Configuración recomendada
+
+| Parte             | Decisión                        |
+| ----------------- | ------------------------------- |
+| Almacenamiento    | S3 privado                      |
+| Distribución      | CloudFront                      |
+| Seguridad S3      | OAC + bloqueo de acceso público |
+| HTTPS             | ACM conectado a CloudFront      |
+| Dominio           | Route 53 o tu proveedor actual  |
+| Vídeos            | MP4 mediante CloudFront         |
+| Control de abusos | WAF solo si lo necesitamos      |
+| Infraestructura   | Terraform separado del código   |
+| Despliegue        | GitHub Actions con AWS OIDC     |
+
+CloudFront soporta solicitudes por rangos de bytes desde S3, algo importante para que los vídeos puedan comenzar, avanzar o buscar sin descargar necesariamente todo el archivo de una vez. ([docs.aws.amazon.com][2])
+
+Importante: CloudFront distribuye y cachea peticiones, pero no es por sí mismo un sistema completo de limitación de abusos. Si más adelante necesitamos bloquear bots o limitar demasiadas peticiones por IP, añadiríamos AWS WAF con reglas de tipo rate-based. ([docs.aws.amazon.com][3])
+
+### Caché que usaría
+
+* `index.html`: caché corta o invalidación después de publicar.
+* `contentManifest.json`: caché corta, aproximadamente 1–5 minutos.
+* `assets/*.js`, CSS y fuentes: caché larga porque Vite genera nombres versionados.
+* `media/*`: nombres versionados, por ejemplo:
+
+```text
+/media/webs-03/v2/reel.mp4
+/media/webs-03/v2/video.mp4
+```
+
+Así no dependemos de invalidar vídeos cada vez que reemplazas uno. AWS recomienda utilizar nombres versionados para controlar mejor las actualizaciones de CloudFront. ([Amazon CloudFront][4])
+
+Para HTTPS con dominio propio, el certificado ACM de CloudFront debe solicitarse en `us-east-1`, aunque el bucket S3 esté en otra región. ([docs.aws.amazon.com][5])
+
+Mi recomendación concreta: empezar con un único bucket privado, separado por carpetas lógicas:
+
+```text
+/index.html
+/assets/
+/content/
+/media/
+/fonts/
+/textures/
+```
+
+A esta escala es más barato y sencillo que crear varios buckets. Mantendríamos `infra/` separado del proyecto para Terraform y la aplicación seguiría gestionando el contenido mediante el manifiesto validado.
+
+La arquitectura final sería económica para el tráfico normal de un portfolio, pero preparada para crecer. El coste que más debemos vigilar no será el procesamiento —no hay servidor ejecutándose— sino el almacenamiento y, sobre todo, la transferencia de vídeos. Esto es una inferencia basada en el tipo de contenido que tendrá el lienzo.
+---------------------------------------------------------------------
+DESPLIEGUE AUTOMTIZADO
+Sí, exactamente. El despliegue automatizado será el flujo principal:
+
+1. Añades una imagen, reel o vídeo en `public/media/...`.
+2. Actualizas `contentManifest.json`.
+3. Ejecutas localmente:
+
+```bash
+npm run validate:content
+```
+
+4. Haces `commit` y `push` a la rama `main`.
+5. GitHub Actions:
+
+   * instala dependencias;
+   * valida el contenido;
+   * ejecuta `npm run build`;
+   * sube `dist/` a S3;
+   * crea la invalidación necesaria en CloudFront;
+   * verifica que la distribución responde correctamente.
+
+GitHub Actions accederá a AWS mediante OIDC y credenciales temporales, sin guardar claves AWS permanentes en GitHub. ([docs.github.com][1])
+
+Para nuestro caso, cada nuevo contenido provocará automáticamente una nueva publicación. Como solo tenemos 60 piezas, al principio es correcto recompilar y publicar el proyecto completo; será más seguro y sencillo que crear desde el principio un sistema separado de subida de contenido.
+
+La regla será:
+
+```text
+push a main = nueva versión de producción
+```
+
+La infraestructura quedará separada:
+
+```text
+infra/terraform/       → S3, CloudFront, OAC, dominio
+.github/workflows/     → automatización
+src/ + public/media/   → aplicación y contenido
+```
+
+El rol de GitHub tendrá únicamente permisos para publicar en ese bucket y solicitar invalidaciones de esa distribución concreta.
+
+
+
