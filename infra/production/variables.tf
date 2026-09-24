@@ -16,9 +16,9 @@ variable "cloudfront_price_class" {
 }
 
 variable "github_repository" {
-  description = "Repositorio GitHub autorizado para asumir el rol de despliegue."
+  description = "Identificador OIDC del repositorio GitHub autorizado para asumir el rol de despliegue."
   type        = string
-  default     = "chrispam123/lienzo-infinito"
+  default     = "chrispam123@17833389/lienzo-infinito@1384796023"
 }
 
 variable "github_branch" {

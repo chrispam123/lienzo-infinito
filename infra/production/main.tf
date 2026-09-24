@@ -73,10 +73,6 @@ resource "aws_cloudfront_distribution" "app" {
     origin_access_control_id    = aws_cloudfront_origin_access_control.app.id
     response_completion_timeout = 0
 
-    # Se deja vacío porque la autorización se realiza mediante OAC y SigV4.
-    s3_origin_config {
-      origin_access_identity = ""
-    }
   }
 
   # Punto de entrada de la SPA cuando se visita la raíz del dominio CloudFront.
