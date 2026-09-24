@@ -17,3 +17,8 @@ output "cloudfront_domain_name" {
   description = "Dominio temporal HTTPS de CloudFront."
   value       = aws_cloudfront_distribution.app.domain_name
 }
+
+output "github_actions_role_arn" {
+  description = "ARN que GitHub Actions asumirá mediante OIDC."
+  value       = aws_iam_role.github_actions_deploy.arn
+}

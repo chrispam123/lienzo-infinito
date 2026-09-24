@@ -14,3 +14,15 @@ variable "cloudfront_price_class" {
   type        = string
   default     = "PriceClass_100"
 }
+
+variable "github_repository" {
+  description = "Repositorio GitHub autorizado para asumir el rol de despliegue."
+  type        = string
+  default     = "chrispam123/lienzo-infinito"
+}
+
+variable "github_branch" {
+  description = "Rama autorizada para los despliegues automáticos."
+  type        = string
+  default     = "main"
+}

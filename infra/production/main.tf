@@ -64,9 +64,14 @@ resource "aws_cloudfront_distribution" "app" {
 
   # CloudFront utiliza el endpoint regional del bucket S3 como origen privado.
   origin {
-    domain_name              = aws_s3_bucket.app.bucket_regional_domain_name
-    origin_id                = "s3-${aws_s3_bucket.app.id}"
-    origin_access_control_id = aws_cloudfront_origin_access_control.app.id
+    # Valores explícitos para evitar que Terraform intente normalizar el origen
+    # existente en cada plan.
+    connection_attempts         = 3
+    connection_timeout          = 10
+    domain_name                 = aws_s3_bucket.app.bucket_regional_domain_name
+    origin_id                   = "s3-${aws_s3_bucket.app.id}"
+    origin_access_control_id    = aws_cloudfront_origin_access_control.app.id
+    response_completion_timeout = 0
 
     # Se deja vacío porque la autorización se realiza mediante OAC y SigV4.
     s3_origin_config {
@@ -122,7 +127,6 @@ resource "aws_cloudfront_distribution" "app" {
   # Usa el certificado HTTPS predeterminado de CloudFront mientras no haya dominio propio.
   viewer_certificate {
     cloudfront_default_certificate = true
-    minimum_protocol_version       = "TLSv1.2_2021"
   }
 
   tags = {
@@ -153,5 +157,80 @@ resource "aws_s3_bucket_policy" "app" {
         }
       }
     }]
+  })
+}
+
+# Proveedor de identidad que permite a GitHub Actions autenticarse mediante OIDC.
+# No almacena access keys permanentes en GitHub.
+resource "aws_iam_openid_connect_provider" "github" {
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
+}
+
+# Rol asumible únicamente por workflows del repositorio y rama definidos arriba.
+resource "aws_iam_role" "github_actions_deploy" {
+  name = "lienzo-infinito-github-actions-deploy"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Federated = aws_iam_openid_connect_provider.github.arn
+      }
+      Action = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+        }
+        StringLike = {
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"
+        }
+      }
+    }]
+  })
+
+  tags = {
+    Name      = "lienzo-infinito-github-actions-deploy"
+    Project   = "lienzo-infinito"
+    Purpose   = "github-actions-deployment"
+    ManagedBy = "terraform"
+  }
+}
+
+# Permisos mínimos para publicar dist/ e invalidar la caché de CloudFront.
+resource "aws_iam_role_policy" "github_actions_deploy" {
+  name = "lienzo-infinito-github-actions-deploy-policy"
+  role = aws_iam_role.github_actions_deploy.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "ListApplicationBucket"
+        Effect = "Allow"
+        Action = [
+          "s3:ListBucket",
+          "s3:GetBucketLocation"
+        ]
+        Resource = aws_s3_bucket.app.arn
+      },
+      {
+        Sid    = "ManageApplicationFiles"
+        Effect = "Allow"
+        Action = [
+          "s3:GetObject",
+          "s3:PutObject",
+          "s3:DeleteObject"
+        ]
+        Resource = "${aws_s3_bucket.app.arn}/*"
+      },
+      {
+        Sid      = "InvalidateCloudFront"
+        Effect   = "Allow"
+        Action   = "cloudfront:CreateInvalidation"
+        Resource = aws_cloudfront_distribution.app.arn
+      }
+    ]
   })
 }
