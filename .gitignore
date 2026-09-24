@@ -24,6 +24,9 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+*.tfvars
+!*.tfvars.example
+infra/**/backend.hcl
 
 # Informes locales de despliegue
 reports/

@@ -1,0 +1,4 @@
+bucket  = "REEMPLAZAR_CON_EL_BUCKET_DE_ESTADO"
+key     = "lienzo-infinito/production/terraform.tfstate"
+region  = "eu-west-1"
+encrypt = true
