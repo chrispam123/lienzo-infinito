@@ -51,6 +51,7 @@ jobs:
           echo "repository=${{ github.repository }}"
           echo "ref=${{ github.ref }}"
           echo "event=${{ github.event_name }}"
+          echo "role=${{ vars.AWS_DEPLOY_ROLE_ARN }}"
 
       # Solicita credenciales temporales mediante OIDC; no hay access keys en GitHub.
       - name: Configurar credenciales AWS mediante OIDC
