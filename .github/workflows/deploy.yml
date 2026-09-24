@@ -46,28 +46,6 @@ jobs:
       - name: Generar build de producción
         run: npm run build
 
-      - name: Diagnóstico del contexto GitHub
-        run: |
-          echo "repository=${{ github.repository }}"
-          echo "ref=${{ github.ref }}"
-          echo "event=${{ github.event_name }}"
-          echo "role=${{ vars.AWS_DEPLOY_ROLE_ARN }}"
-
-      - name: Diagnóstico OIDC
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const token = await core.getIDToken('sts.amazonaws.com')
-            const payload = JSON.parse(
-              Buffer.from(token.split('.')[1], 'base64url').toString()
-            )
-
-            core.info(JSON.stringify({
-              iss: payload.iss,
-              aud: payload.aud,
-              sub: payload.sub
-            }, null, 2))
-
       # Solicita credenciales temporales mediante OIDC; no hay access keys en GitHub.
       - name: Configurar credenciales AWS mediante OIDC
         uses: aws-actions/configure-aws-credentials@v4
