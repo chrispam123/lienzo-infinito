@@ -8,7 +8,6 @@ on:
       - "infra/**"
       - ".github/workflows/terraform-plan.yml"
 
-# El workflow puede leer el repositorio y solicitar un token OIDC temporal.
 permissions:
   contents: read
   id-token: write
@@ -22,6 +21,9 @@ jobs:
       run:
         working-directory: infra/production
 
+    env:
+      TF_VAR_app_bucket_name: ${{ vars.S3_BUCKET_NAME }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,14 +33,12 @@ jobs:
         with:
           terraform_version: 1.15.9
 
-      # El rol de infraestructura se asume temporalmente mediante OIDC.
       - name: Configurar credenciales AWS mediante OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      # El backend usa el estado remoto y el lockfile de S3.
       - name: Inicializar Terraform
         run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET_NAME }}" -backend-config="key=lienzo-infinito/production/terraform.tfstate" -backend-config="region=${{ vars.AWS_REGION }}" -backend-config="encrypt=true"
 
@@ -51,6 +51,5 @@ jobs:
       - name: Generar plan
         run: terraform plan -input=false -no-color -out=tfplan
 
-      # Hace visible el contenido del plan en el log del Pull Request.
       - name: Mostrar plan
         run: terraform show -no-color tfplan
