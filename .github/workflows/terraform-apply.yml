@@ -1,0 +1,125 @@
+name: Terraform apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Escribe APPLY_PRODUCTION para autorizar el apply en AWS"
+        required: true
+        type: string
+
+# El workflow puede leer el repositorio y solicitar un token OIDC temporal.
+permissions:
+  contents: read
+  id-token: write
+
+# Evita dos cambios de infraestructura simultáneos sobre el mismo estado.
+concurrency:
+  group: terraform-production
+  cancel-in-progress: false
+
+env:
+  TF_VAR_app_bucket_name: ${{ vars.S3_BUCKET_NAME }}
+
+jobs:
+  confirmation:
+    name: Confirmar aplicación en producción
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validar confirmación manual
+        env:
+          CONFIRMATION: ${{ inputs.confirm }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Este workflow solo puede ejecutarse desde main."
+            exit 1
+          fi
+
+          if [ "$CONFIRMATION" != "APPLY_PRODUCTION" ]; then
+            echo "Confirmación incorrecta. Debes escribir APPLY_PRODUCTION."
+            exit 1
+          fi
+
+  plan:
+    name: Generar plan de producción
+    if: github.ref == 'refs/heads/main'
+    needs: confirmation
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infra/production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.9
+
+      - name: Configurar credenciales AWS mediante OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Inicializar Terraform
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET_NAME }}" -backend-config="key=lienzo-infinito/production/terraform.tfstate" -backend-config="region=${{ vars.AWS_REGION }}" -backend-config="encrypt=true"
+
+      - name: Validar Terraform
+        run: terraform validate -no-color
+
+      - name: Generar plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Mostrar plan
+        run: terraform show -no-color tfplan
+
+      - name: Guardar plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-production-plan
+          path: infra/production/tfplan
+          retention-days: 1
+
+  apply:
+    name: Aplicar infraestructura aprobada
+    if: github.ref == 'refs/heads/main'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: production
+
+    defaults:
+      run:
+        working-directory: infra/production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.9
+
+      - name: Configurar credenciales AWS mediante OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Inicializar Terraform
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET_NAME }}" -backend-config="key=lienzo-infinito/production/terraform.tfstate" -backend-config="region=${{ vars.AWS_REGION }}" -backend-config="encrypt=true"
+
+      - name: Descargar plan aprobado
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-production-plan
+          path: infra/production
+
+      # La aprobación del entorno production ocurre antes de este job.
+      - name: Aplicar plan aprobado
+        run: terraform apply -input=false -auto-approve tfplan
