@@ -1,0 +1,55 @@
+name: Terraform plan
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform-plan.yml"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  terraform-plan:
+    name: Revisar infraestructura Terraform
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infra/production
+
+    env:
+      TF_VAR_app_bucket_name: ${{ vars.S3_BUCKET_NAME }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.9
+
+      - name: Configurar credenciales AWS mediante OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Inicializar Terraform
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET_NAME }}" -backend-config="key=lienzo-infinito/production/terraform.tfstate" -backend-config="region=${{ vars.AWS_REGION }}" -backend-config="encrypt=true"
+
+      - name: Formatear Terraform
+        run: terraform fmt -check -recursive
+
+      - name: Validar Terraform
+        run: terraform validate -no-color
+
+      - name: Generar plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Mostrar plan
+        run: terraform show -no-color tfplan
