@@ -8,8 +8,21 @@
     "format": "horizontal",
     "type": "magazine",
     "accent": "red",
-    "media": null,
-    "link": null
+    "media": {
+      "cover": {
+        "type": "video",
+        "src": "/media/1/poster.mp4"
+      },
+      "main": {
+        "type": "video",        
+        "src": "/media/1/vid123.mp4"
+      }
+    },
+    "link": {
+      "href": "https://christiangohring.com/",
+      "target": "_blank"
+    }
+
   },
   {
     "id": "webs-02",
