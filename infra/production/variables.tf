@@ -32,3 +32,9 @@ variable "github_branch" {
   type        = string
   default     = "main"
 }
+
+variable "github_environment" {
+  description = "Entorno GitHub autorizado para aplicar infraestructura."
+  type        = string
+  default     = "production"
+}
