@@ -9,6 +9,12 @@ variable "app_bucket_name" {
   type        = string
 }
 
+variable "terraform_state_bucket_name" {
+  description = "Bucket S3 que contiene el estado remoto de production."
+  type        = string
+  default     = "lienzo-infinito-tfstate-madrid"
+}
+
 variable "cloudfront_price_class" {
   description = "Clase de precios de CloudFront. PriceClass_100 limita las regiones edge para reducir costes."
   type        = string
