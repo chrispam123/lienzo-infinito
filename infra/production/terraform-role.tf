@@ -96,7 +96,8 @@ resource "aws_iam_role_policy" "github_actions_terraform" {
           "iam:PutRolePolicy",
           "iam:GetRolePolicy",
           "iam:DeleteRolePolicy",
-          "iam:ListRolePolicies"
+          "iam:ListRolePolicies",
+          "iam:ListAttachedRolePolicies"
         ]
         Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/lienzo-infinito-*"
       },
