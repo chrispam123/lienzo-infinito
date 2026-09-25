@@ -23,7 +23,8 @@ resource "aws_iam_role" "github_actions_terraform" {
           # planes de revisión sin modificar AWS.
           "token.actions.githubusercontent.com:sub" = [
             "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}",
-            "repo:${var.github_repository}:pull_request"
+            "repo:${var.github_repository}:pull_request",
+            "repo:${var.github_repository}:environment:${var.github_environment}"
           ]
         }
       }
