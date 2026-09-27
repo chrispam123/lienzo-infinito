@@ -1,0 +1,116 @@
+FLUJO PARA AÑADIR IMÁGENES, REELS, VÍDEOS Y ENLACES
+====================================================
+
+Este archivo describe el procedimiento operativo para publicar una pieza sin modificar los componentes React.
+
+1. CREAR LA CARPETA MULTIMEDIA
+
+Crear una carpeta identificable dentro de:
+
+  public/media/<nombre-de-la-obra>/
+
+Ejemplo:
+
+  public/media/casa/poster.jpg
+  public/media/casa/reel.mp4
+  public/media/casa/video.mp4
+
+No es obligatorio utilizar los tres archivos. Se eligen según el caso.
+
+2. CONFIGURAR EL MANIFIESTO
+
+Editar:
+
+  src/content/contentManifest.json
+
+Cada registro debe conservar un id estable y un slotIndex válido. La estructura multimedia es:
+
+  "media": {
+    "cover": {
+      "type": "image",
+      "src": "/media/casa/poster.jpg"
+    },
+    "main": {
+      "type": "video",
+      "src": "/media/casa/video.mp4"
+    }
+  },
+  "link": {
+    "href": "https://www.casa.com",
+    "target": "_blank"
+  }
+
+Las rutas empiezan en /media porque public/ es la raíz pública de Vite.
+
+3. COMBINACIONES ADMITIDAS
+
+Imagen en miniatura e imagen principal:
+
+  cover.type = image
+  main.type  = image
+
+Imagen en miniatura y vídeo principal:
+
+  cover.type = image
+  main.type  = video
+
+Reel en miniatura y vídeo principal:
+
+  cover.type = video
+  main.type  = video
+
+Vídeo en miniatura y una imagen principal también es válido si el contenido lo necesita:
+
+  cover.type = video
+  main.type  = image
+
+Los vídeos de cover se reproducen en bucle y en silencio dentro del contenedor. El contenido main se muestra en el visor al hacer clic y conserva el tipo multimedia indicado.
+
+4. ENLACES
+
+Con enlace:
+
+  "link": {
+    "href": "https://www.casa.com",
+    "target": "_blank"
+  }
+
+Sin enlace:
+
+  "link": null
+
+La categoría visible continúa identificando la pieza. El texto LECTURA solo se comporta como enlace cuando existe href.
+
+5. VALIDACIÓN LOCAL
+
+Desde la raíz del proyecto:
+
+  npm ci
+  npm run validate:content
+  npm run build
+
+No continuar si la validación falla. Los errores suelen indicar una ruta inexistente, una extensión no compatible, un tipo multimedia incorrecto o un id duplicado.
+
+6. PUBLICACIÓN
+
+Si la validación y el build son correctos:
+
+  git status
+  git add public/media src/content/contentManifest.json
+  git commit -m "content: añade <nombre-de-la-obra>"
+  git push origin main
+
+GitHub Actions ejecutará automáticamente la validación, el build, la publicación de dist/ en S3 y la invalidación de CloudFront.
+
+7. VERIFICACIÓN
+
+Comprobar en este orden:
+
+1. El workflow termina correctamente.
+2. El contenedor muestra la imagen o el reel de cover.
+3. El clic abre el contenido main correcto.
+4. El vídeo se reproduce y entra en bucle cuando corresponde.
+5. LECTURA aparece activo solo si existe un enlace.
+6. El enlace abre la dirección configurada.
+
+No subir directamente src/ ni la raíz completa a S3. La publicación web utiliza únicamente el contenido generado en dist/.
