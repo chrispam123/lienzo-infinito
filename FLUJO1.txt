@@ -1,0 +1,71 @@
+FLUJO DE INFRAESTRUCTURA Y DESPLIEGUE
+=====================================
+
+1. COMPONENTES DE PRODUCCIÓN
+
+- S3 de aplicación: lienzo-infinito-app-madrid
+- S3 de estado Terraform: lienzo-infinito-tfstate-madrid
+- Estado remoto: lienzo-infinito/production/terraform.tfstate
+- Región AWS: eu-west-1
+- CloudFront: dgavxo1zmkai7.cloudfront.net
+- Distribución: E1IR4SSRAE6NDZ
+- El bucket de aplicación permanece privado.
+- CloudFront accede al bucket mediante Origin Access Control (OAC).
+
+2. ESTADO TERRAFORM
+
+El bootstrap crea una única vez el bucket privado que almacena el estado de producción. El estado de producción se inicializa después con el backend S3.
+
+Desde ese momento, Terraform lee y escribe el estado en:
+
+  s3://lienzo-infinito-tfstate-madrid/lienzo-infinito/production/terraform.tfstate
+
+El archivo local terraform.tfstate de infra/production no debe utilizarse como fuente independiente de verdad. El estado remoto es la referencia compartida por el equipo y GitHub Actions.
+
+3. CAMBIO DE INFRAESTRUCTURA
+
+1. Crear una rama desde main.
+2. Modificar únicamente los archivos necesarios dentro de infra/.
+3. Hacer commit y push de la rama.
+4. Abrir un Pull Request hacia main.
+5. GitHub Actions ejecuta fmt, validate y terraform plan.
+6. Revisar que el plan no destruya recursos inesperadamente.
+7. Hacer merge a main.
+8. Ejecutar manualmente terraform-apply.yml.
+9. Escribir exactamente APPLY_PRODUCTION.
+10. GitHub Actions vuelve a generar el plan y aplica ese plan contra el estado remoto.
+
+4. CAMBIO DE CONTENIDO
+
+El contenido no requiere Terraform. El procedimiento está documentado en flujocontenido.txt.
+
+El workflow de contenido ejecuta:
+
+  npm ci
+  npm run validate:content
+  npm run build
+  aws s3 sync ./dist s3://lienzo-infinito-app-madrid --delete
+  invalidación de CloudFront
+
+5. ROLES Y SEGURIDAD
+
+- El rol de despliegue de contenido solo publica archivos en el bucket de aplicación e invalida CloudFront.
+- El rol de Terraform gestiona los recursos necesarios del proyecto y el estado remoto.
+- GitHub Actions obtiene credenciales temporales mediante OIDC; no se guardan access keys permanentes en GitHub.
+- Los roles confían únicamente en el repositorio y los contextos autorizados.
+
+6. RECUPERACIÓN BÁSICA
+
+Ante un fallo:
+
+1. No ejecutar comandos destructivos.
+2. Revisar el plan y el estado remoto.
+3. Confirmar que el bucket y la distribución siguen existiendo.
+4. Repetir el workflow cuando el error sea transitorio.
+5. Si hubo una modificación incorrecta, revertir el commit y abrir un nuevo Pull Request.
+
+No vaciar ni borrar manualmente el bucket de aplicación: contiene los archivos publicados y puede tener versionado activo.
+
+7. LIMITACIÓN DE ARCHIVOS
+
+GitHub rechaza archivos individuales de más de 100 MB. Los vídeos pequeños pueden viajar dentro del repositorio y llegar a dist/ mediante el build. Para archivos grandes, separar el almacenamiento multimedia en S3 o evaluar Git LFS antes de incorporarlos al repositorio.
