@@ -92,10 +92,16 @@ export default function Piece({ piece, onSelect }) {
           <HorizontalContainer3D
             accent={accent}
             cover={resolvedMedia?.cover}
+            pieceId={id}
+            format={resolvedFormat}
+            showSymbol
           />
         ) : resolvedFormat === 'vertical' ? (
           <VerticalContainer3D
             cover={resolvedMedia?.cover}
+            pieceId={id}
+            format={resolvedFormat}
+            showSymbol
           />
         ) : (
           <BasicContainer3D
@@ -103,6 +109,9 @@ export default function Piece({ piece, onSelect }) {
             height={height}
             accent={accent}
             cover={resolvedMedia?.cover}
+            pieceId={id}
+            format={resolvedFormat}
+            showSymbol
           />
         )}
 

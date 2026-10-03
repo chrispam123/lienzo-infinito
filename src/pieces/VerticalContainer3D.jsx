@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import MediaCoverSurface3D from './MediaCoverSurface3D.jsx'
+import CoverSymbol2D from '../effects/CoverSymbol2D.jsx'
 
 const COLORS = {
   body: '#20252d',
@@ -76,7 +77,7 @@ function VentStack({ position, count = 5, width = 1.65 }) {
   )
 }
 
-function VerticalIndustrialContainer({ cover }) {
+function VerticalIndustrialContainer({ cover, pieceId, format, showSymbol }) {
   const bodySize = [4, 5, 0.48]
 
   return (
@@ -99,9 +100,20 @@ function VerticalIndustrialContainer({ cover }) {
       {cover && (
         <MediaCoverSurface3D
           cover={cover}
+          id={pieceId}
+          format={format}
           width={0.78}
           height={2.2}
           position={[0.72, -0.1, 0.855]}
+        />
+      )}
+      {!cover && showSymbol && (
+        <CoverSymbol2D
+          id={pieceId}
+          format={format}
+          width={0.78}
+          height={2.2}
+          position={[0.72, -0.1, 0.895]}
         />
       )}
 
@@ -131,6 +143,13 @@ function VerticalIndustrialContainer({ cover }) {
   )
 }
 
-export default function VerticalContainer3D({ cover }) {
-  return <VerticalIndustrialContainer cover={cover} />
+export default function VerticalContainer3D({ cover, pieceId, format, showSymbol }) {
+  return (
+    <VerticalIndustrialContainer
+      cover={cover}
+      pieceId={pieceId}
+      format={format}
+      showSymbol={showSymbol}
+    />
+  )
 }

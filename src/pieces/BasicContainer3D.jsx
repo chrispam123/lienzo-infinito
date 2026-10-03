@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { ACCENT_COLORS } from '../data/pieces.js'
 import MediaCoverSurface3D from './MediaCoverSurface3D.jsx'
+import CoverSymbol2D from '../effects/CoverSymbol2D.jsx'
 
 // El tercer formato no tiene una construcción industrial propia: es una
 // cápsula 3D mínima, reutilizable y barata para imagen, poster o vídeo.
@@ -75,7 +76,15 @@ function getFrontMaterial(accent) {
   return frontMaterialCache.get(accent)
 }
 
-export default function BasicContainer3D({ width, height, accent, cover }) {
+export default function BasicContainer3D({
+  width,
+  height,
+  accent,
+  cover,
+  pieceId,
+  format,
+  showSymbol,
+}) {
   return (
     <group dispose={null}>
       <mesh
@@ -88,15 +97,30 @@ export default function BasicContainer3D({ width, height, accent, cover }) {
       {cover ? (
         <MediaCoverSurface3D
           cover={cover}
+          id={pieceId}
+          format={format}
           geometry={getFrontGeometry(width, height)}
+          width={width}
+          height={height}
           position={[0, 0, BODY_DEPTH / 2 + 0.012]}
         />
       ) : (
-        <mesh
-          geometry={getFrontGeometry(width, height)}
-          material={getFrontMaterial(accent)}
-          position={[0, 0, BODY_DEPTH / 2 + 0.012]}
-        />
+        <>
+          <mesh
+            geometry={getFrontGeometry(width, height)}
+            material={getFrontMaterial(accent)}
+            position={[0, 0, BODY_DEPTH / 2 + 0.012]}
+          />
+          {showSymbol && (
+            <CoverSymbol2D
+              id={pieceId}
+              format={format}
+              width={width}
+              height={height}
+              position={[0, 0, BODY_DEPTH / 2 + 0.04]}
+            />
+          )}
+        </>
       )}
 
       <lineSegments

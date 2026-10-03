@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { ACCENT_COLORS, CONTAINER_LINE_COLOR, MEDIA_FORMATS } from '../data/pieces.js'
 import MediaCoverSurface3D from './MediaCoverSurface3D.jsx'
+import CoverSymbol2D from '../effects/CoverSymbol2D.jsx'
 
 const LAYER_COUNT = 4
 const LAYER_THICKNESS = 0.14
@@ -90,7 +91,13 @@ function getSurfaceMaterial(accent) {
   return surfaceMaterials.get(accent)
 }
 
-export default function HorizontalContainer3D({ accent, cover }) {
+export default function HorizontalContainer3D({
+  accent,
+  cover,
+  pieceId,
+  format,
+  showSymbol,
+}) {
   return (
     <group dispose={null}>
       {Array.from({ length: LAYER_COUNT }, (_, index) => (
@@ -111,15 +118,30 @@ export default function HorizontalContainer3D({ accent, cover }) {
       {cover ? (
         <MediaCoverSurface3D
           cover={cover}
+          id={pieceId}
+          format={format}
           geometry={posterGeometry}
+          width={WIDTH - CONTENT_INSET}
+          height={HEIGHT - CONTENT_INSET}
           position={[0, 0, 0.195]}
         />
       ) : (
-        <mesh
-          geometry={contentGeometry}
-          material={getSurfaceMaterial(accent)}
-          position={[0, 0, 0.16]}
-        />
+        <>
+          <mesh
+            geometry={contentGeometry}
+            material={getSurfaceMaterial(accent)}
+            position={[0, 0, 0.16]}
+          />
+          {showSymbol && (
+            <CoverSymbol2D
+              id={pieceId}
+              format={format}
+              width={WIDTH - CONTENT_INSET}
+              height={HEIGHT - CONTENT_INSET}
+              position={[0, 0, 0.205]}
+            />
+          )}
+        </>
       )}
       <lineSegments
         geometry={contentEdgeGeometry}

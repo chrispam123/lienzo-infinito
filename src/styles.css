@@ -6,6 +6,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'DSEG14 Modern';
+  src: url('/fonts/dseg14-modern-latin-700-normal.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -190,6 +198,8 @@ body.cursor-hotspot-active .cursor-reticle {
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: 'DSEG14 Modern', sans-serif;
+  font-weight: 700;
 }
 
 .modal-frame {
@@ -416,12 +426,13 @@ body.cursor-hotspot-active .cursor-reticle {
 }
 
 .media-reading {
-  color: inherit;
+  color: #000000;
+  font-family: 'DSEG14 Modern', sans-serif;
   font-size: 22px;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1;
-  text-transform: lowercase;
+  text-transform: uppercase;
 }
 
 .media-reading-static {
@@ -429,16 +440,14 @@ body.cursor-hotspot-active .cursor-reticle {
 }
 
 .media-reading-link {
-  color: #CEFF00;
+  color: #000000;
   opacity: 0.96;
   text-decoration: none;
   transform-origin: left center;
-  animation: reading-signal 2.35s ease-in-out infinite;
-  text-shadow: 0 0 7px rgba(255, 255, 255, 0.38);
+  text-shadow: none;
 }
 
 .media-reading-link:hover {
-  animation-play-state: paused;
   opacity: 1;
   text-decoration: none;
 }
@@ -449,12 +458,11 @@ body.cursor-hotspot-active .cursor-reticle {
   left: 0;
   z-index: 2;
   padding: 11px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 0;
   border-radius: 3px;
-  background: rgba(12, 12, 16, 0.34);
-  color: rgba(255, 255, 255, 0.82);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: #D60000;
+  color: #000000;
+  box-shadow: none;
 }
 
 .modal-reading-link .media-reading {
@@ -494,11 +502,14 @@ body.cursor-hotspot-active .cursor-reticle {
   z-index: 2;
   width: 74px;
   height: 74px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: 0;
   border-radius: 50%;
-  background: rgba(12, 12, 16, 0.12);
-  color: transparent;
+  background: #D60000;
+  color: #000000;
+  font-family: 'DSEG14 Modern', sans-serif;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: none;
 }
 
 .modal-close::before,
@@ -509,7 +520,7 @@ body.cursor-hotspot-active .cursor-reticle {
   left: 50%;
   width: 31px;
   height: 1px;
-  background: #ffffff;
+  background: #000000;
 }
 
 .modal-close::before {

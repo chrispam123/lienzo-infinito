@@ -1,6 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import CoverSymbol2D from '../effects/CoverSymbol2D.jsx'
+import { useProximityVideo } from '../effects/ProximityVideoManager.jsx'
 
 const coverGeometryCache = new Map()
 
@@ -59,8 +61,14 @@ function useManagedVideoTexture(src, options) {
     return nextTexture
   }, [video])
 
+  const [hasFirstFrame, setHasFirstFrame] = useState(false)
+
   useEffect(() => {
     let disposed = false
+
+    const markFirstFrame = () => {
+      if (!disposed) setHasFirstFrame(true)
+    }
 
     const startPlayback = () => {
       if (disposed || !autoplay) return
@@ -68,19 +76,23 @@ function useManagedVideoTexture(src, options) {
     }
 
     video.addEventListener('canplay', startPlayback)
+    video.addEventListener('loadeddata', markFirstFrame, { once: true })
+    video.addEventListener('playing', markFirstFrame, { once: true })
     video.load()
 
     return () => {
       disposed = true
       video.pause()
       video.removeEventListener('canplay', startPlayback)
+      video.removeEventListener('loadeddata', markFirstFrame)
+      video.removeEventListener('playing', markFirstFrame)
       texture.dispose()
       video.removeAttribute('src')
       video.load()
     }
   }, [autoplay, texture, video])
 
-  return texture
+  return { texture, hasFirstFrame }
 }
 
 function ImageCoverSurface({ src, geometry, position }) {
@@ -99,49 +111,116 @@ function ImageCoverSurface({ src, geometry, position }) {
   )
 }
 
-function VideoCoverSurface({ src, geometry, position, autoplay, loop, muted }) {
-  const texture = useManagedVideoTexture(src, { autoplay, loop, muted })
+function VideoCoverSurface({
+  id,
+  format,
+  width,
+  height,
+  src,
+  geometry,
+  position,
+  autoplay,
+  loop,
+  muted,
+}) {
+  const { texture, hasFirstFrame } = useManagedVideoTexture(src, { autoplay, loop, muted })
 
   return (
-    <mesh geometry={geometry} position={position}>
-      <meshBasicMaterial
-        map={texture}
-        side={THREE.DoubleSide}
-        toneMapped={false}
-      />
-    </mesh>
+    <group>
+      <mesh geometry={geometry} position={position} renderOrder={1}>
+        <meshBasicMaterial
+          map={texture}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      {!hasFirstFrame && (
+        <CoverSymbol2D
+          id={id}
+          format={format}
+          width={width}
+          height={height}
+          position={[position[0], position[1], position[2] + 0.02]}
+        />
+      )}
+    </group>
   )
 }
 
 export default function MediaCoverSurface3D({
   cover,
+  id,
+  format = 'square',
   geometry,
   width,
   height,
   position = [0, 0, 0],
+  showSymbol = true,
 }) {
+  const surfaceRef = useRef(null)
+  const isVideo = cover?.type === 'video'
+  const isVideoActive = useProximityVideo({
+    id,
+    enabled: isVideo,
+    nodeRef: surfaceRef,
+  })
+
   if (!cover?.src) return null
 
   const surfaceGeometry = geometry || getCoverGeometry(width, height)
 
-  if (cover.type === 'video') {
+  if (isVideo && !isVideoActive) {
     return (
-      <VideoCoverSurface
-        src={cover.src}
-        geometry={surfaceGeometry}
-        position={position}
-        autoplay={cover.autoplay !== false}
-        loop={cover.loop !== false}
-        muted={cover.muted !== false}
-      />
+      <group ref={surfaceRef}>
+        {showSymbol && (
+          <CoverSymbol2D
+            id={id}
+            format={format}
+            width={width}
+            height={height}
+            position={[position[0], position[1], position[2] + 0.02]}
+          />
+        )}
+      </group>
+    )
+  }
+
+  if (isVideo) {
+    return (
+      <group ref={surfaceRef}>
+        <VideoCoverSurface
+          id={id}
+          format={format}
+          width={width}
+          height={height}
+          src={cover.src}
+          geometry={surfaceGeometry}
+          position={position}
+          autoplay={cover.autoplay !== false}
+          loop={cover.loop !== false}
+          muted={cover.muted !== false}
+          showSymbol={showSymbol}
+        />
+      </group>
     )
   }
 
   return (
-    <ImageCoverSurface
-      src={cover.src}
-      geometry={surfaceGeometry}
-      position={position}
-    />
+    <group>
+      <ImageCoverSurface
+        src={cover.src}
+        geometry={surfaceGeometry}
+        position={position}
+      />
+      {showSymbol && (
+        <CoverSymbol2D
+          id={id}
+          format={format}
+          width={width}
+          height={height}
+          position={[position[0], position[1], position[2] + 0.02]}
+        />
+      )}
+    </group>
   )
 }
