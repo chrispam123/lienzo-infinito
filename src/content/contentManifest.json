@@ -61,7 +61,7 @@
     "media": {
       "cover": {
         "type": "video",
-        "src": "/media/3/reel.mp4"
+        "src": "/media/3/reel.webm"
       },
       "main": {
         "type": "video",
@@ -105,12 +105,12 @@
     "slotIndex": 5,
     "title": null,
     "format": "horizontal",
-    "type": "video",
+    "type": "magazine",
     "accent": "blue",
     "media": {
       "cover": {
-        "type": "image",
-        "src": "/media/wp3419590-wallpaper-1280x800.jpg"
+        "type": "video",
+        "src": "/media/nocturne.webm"
       },
       "main": {
         "type": "video",
