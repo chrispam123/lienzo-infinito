@@ -261,10 +261,23 @@
     "slotIndex": 5,
     "title": null,
     "format": "horizontal",
-    "type": "video",
+    "type": "magazine",
     "accent": "red",
-    "media": null,
-    "link": null
+    "media": {
+      "cover": {
+        "type": "video",
+        "src": "/media/3/reel.webm"
+      },
+      "main": {
+        "type": "video",
+        "src": "/media/3/video.mp4"
+      }
+    },
+    "link": {
+      "href": "https://christiangohring.com/",
+      "target": "_blank"
+    }
+
   },
   {
     "id": "android-07",
