@@ -13,6 +13,12 @@ const COLORS = {
   black: '#080a0d',
 }
 
+const VERTICAL_MEDIA_HEIGHT = 2.2
+const VERTICAL_MEDIA_WIDTH = VERTICAL_MEDIA_HEIGHT * (9 / 16)
+const VERTICAL_MEDIA_BLACK_WIDTH = VERTICAL_MEDIA_WIDTH + 0.08
+const VERTICAL_MEDIA_RED_WIDTH = VERTICAL_MEDIA_WIDTH + 0.22
+const VERTICAL_MEDIA_OUTER_WIDTH = VERTICAL_MEDIA_WIDTH + 0.36
+
 const boxGeometries = new Map()
 const edgeGeometries = new Map()
 
@@ -94,16 +100,16 @@ function VerticalIndustrialContainer({ cover, pieceId, format, showSymbol }) {
       {/* Modulo multimedia vertical: carcasa roja de prueba, independiente
           del panel central. El interior oscuro representa la superficie
           intercambiable para imagen, poster o vídeo vertical. */}
-      <Module size={[1.2, 2.68, 0.18]} position={[0.72, -0.1, 0.61]} material="panelDark" />
-      <Module size={[1.06, 2.54, 0.16]} position={[0.72, -0.1, 0.71]} material="red" />
-      <Module size={[0.82, 2.28, 0.07]} position={[0.72, -0.1, 0.81]} material="black" />
+      <Module size={[VERTICAL_MEDIA_OUTER_WIDTH, 2.68, 0.18]} position={[0.72, -0.1, 0.61]} material="panelDark" />
+      <Module size={[VERTICAL_MEDIA_RED_WIDTH, 2.54, 0.16]} position={[0.72, -0.1, 0.71]} material="red" />
+      <Module size={[VERTICAL_MEDIA_BLACK_WIDTH, 2.28, 0.07]} position={[0.72, -0.1, 0.81]} material="black" />
       {cover && (
         <MediaCoverSurface3D
           cover={cover}
           id={pieceId}
           format={format}
-          width={0.78}
-          height={2.2}
+          width={VERTICAL_MEDIA_WIDTH}
+          height={VERTICAL_MEDIA_HEIGHT}
           position={[0.72, -0.1, 0.855]}
         />
       )}
@@ -111,8 +117,8 @@ function VerticalIndustrialContainer({ cover, pieceId, format, showSymbol }) {
         <CoverSymbol2D
           id={pieceId}
           format={format}
-          width={0.78}
-          height={2.2}
+          width={VERTICAL_MEDIA_WIDTH}
+          height={VERTICAL_MEDIA_HEIGHT}
           position={[0.72, -0.1, 0.895]}
         />
       )}
