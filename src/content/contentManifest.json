@@ -58,22 +58,10 @@
     "format": "horizontal",
     "type": "magazine",
     "accent": "lime",
-    "media": {
-      "cover": {
-        "type": "video",
-        "src": "/media/3/reel.webm"
-      },
-      "main": {
-        "type": "video",
-        "src": "/media/3/video.mp4"
-      }
-    },
-    "link": {
-      "href": "https://christiangohring.com/",
-      "target": "_blank"
-    }
-
+    "media": null,
+    "link": null
   },
+
   {
     "id": "webs-04",
     "legacyId": "fragment-004",
