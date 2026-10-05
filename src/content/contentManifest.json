@@ -8,22 +8,10 @@
     "format": "horizontal",
     "type": "magazine",
     "accent": "red",
-    "media": {
-      "cover": {
-        "type": "video",
-        "src": "/media/1/poster.mp4"
-      },
-      "main": {
-        "type": "video",        
-        "src": "/media/1/vid123.mp4"
-      }
-    },
-    "link": {
-      "href": "https://christiangohring.com/",
-      "target": "_blank"
-    }
-
+    "media": null,
+    "link": null
   },
+
   {
     "id": "webs-02",
     "legacyId": "fragment-002",
@@ -39,8 +27,8 @@
         "src": "/media/2/vid2.webm"
       },
       "main": {
-        "type": "image",        
-        "src": "/media/2/img2.jpg"
+        "type": "video",        
+        "src": "/media/2/nocturne.mp4"
       }
     },
     "link": {
@@ -102,7 +90,7 @@
       },
       "main": {
         "type": "video",
-        "src": "/media/p23.mp4"
+        "src": "/media/yuyay.mp4"
       }
     },
     "link": {
@@ -203,9 +191,23 @@
     "format": "vertical",
     "type": "photo",
     "accent": "red",
-    "media": null,
-    "link": null
+    "media": {
+      "cover": {
+        "type": "video",
+        "src": "/media/3/sonus.mp4"
+      },
+      "main": {
+        "type": "video",
+        "src": "/media/3/reel.webm"
+      }
+    },
+    "link": {
+      "href": "https://christiangohring.com/",
+      "target": "_blank"
+    }
+
   },
+
   {
     "id": "android-03",
     "legacyId": "fragment-015",
@@ -251,22 +253,10 @@
     "format": "horizontal",
     "type": "magazine",
     "accent": "red",
-    "media": {
-      "cover": {
-        "type": "video",
-        "src": "/media/3/reel.webm"
-      },
-      "main": {
-        "type": "video",
-        "src": "/media/3/video.mp4"
-      }
-    },
-    "link": {
-      "href": "https://christiangohring.com/",
-      "target": "_blank"
-    }
-
+    "media": null,
+    "link": null
   },
+
   {
     "id": "android-07",
     "legacyId": "fragment-019",
@@ -348,21 +338,11 @@
     "format": "square",
     "type": "magazine",
     "accent": "red",
-     "media": {
-      "cover": {
-        "type": "video",
-        "src": "/media/25/zoom2X.webm"
-      },
-      "main": {
-        "type": "video",
-        "src": "/media/25/p25.mp4"
-      }
-    },
-    "link": {
-      "href": "https://christiangohring.com/",
-      "target": "_blank"
-    }
+     "media": null,
+    "link": null
   },
+
+
   {
     "id": "windows-02",
     "legacyId": "fragment-026",
@@ -391,7 +371,7 @@
       },
       "main": {
         "type": "video",
-        "src": "/media/25/p25.mp4"
+        "src": "/media/25/zoomreel.mp4"
       }
     },
     "link": {
@@ -433,20 +413,8 @@
     "format": "horizontal",
     "type": "magazine",
     "accent": "blue",
-    "media": {
-      "cover": {
-        "type": "video",
-        "src": "/media/28/amover.webm"
-      },
-      "main": {
-        "type": "video",
-        "src": "/media/28/p28.mp4"
-      }
-    },
-    "link": {
-      "href": "https://christiangohring.com/",
-      "target": "_blank"
-    }
+    "media": null,
+    "link": null
   },
 
   {
@@ -468,11 +436,25 @@
     "slotIndex": 7,
     "title": null,
     "format": "vertical",
-    "type": "video",
+    "type": "magazine",
     "accent": "lime",
-    "media": null,
-    "link": null
+    "media": {
+      "cover": {
+        "type": "video",
+        "src": "/media/28/amoverreel.mp4"
+      },
+      "main": {
+        "type": "video",
+        "src": "/media/28/amover.webm"
+      }
+    },
+    "link": {
+      "href": "https://christiangohring.com/",
+      "target": "_blank"
+    }
   },
+
+
   {
     "id": "windows-09",
     "legacyId": "fragment-033",
@@ -485,6 +467,8 @@
     "media": null,
     "link": null
   },
+
+
   {
     "id": "windows-10",
     "legacyId": "fragment-034",
@@ -509,6 +493,8 @@
     "media": null,
     "link": null
   },
+
+
   {
     "id": "windows-12",
     "legacyId": "fragment-036",

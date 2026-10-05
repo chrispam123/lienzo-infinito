@@ -61,6 +61,10 @@ export default function Piece({ piece, onSelect }) {
       kind: resolvedKind,
       media: resolvedMedia,
       link: content?.link || piece.link || null,
+      orientation:
+        content?.orientation
+        || piece.orientation
+        || (resolvedFormat === 'vertical' ? 'landscape' : undefined),
       content,
     })
   }
