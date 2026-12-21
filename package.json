@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "content:check": "node scripts/check-content.mjs",
+    "content:edit": "node scripts/check-content.mjs --edit",
     "validate:content": "node scripts/validate-content.mjs",
     "build": "npm run validate:content && vite build",
     "preview": "vite preview"

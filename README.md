@@ -40,6 +40,15 @@ Antes de hacer push, comprobar también el build:
 npm run build
 ```
 
+## Gestionar obras en local
+
+- `npm run content:check` consulta las 60 posiciones. Añade `-- --technical` para ver el diagnóstico.
+- `npm run content:edit` permite crear o modificar una obra. Añade `-- --simulate` para practicar sin guardar.
+
+Elige categoría y posición (01–12, de izquierda a derecha). En una posición libre añade portada e interior. LECTURA es opcional. Revisa la propuesta, pulsa 5 y escribe `GUARDAR`. El asistente copia los archivos en `public/media/<id>/` y valida el catálogo antes de sustituirlo.
+
+Para multimedia necesitas FFmpeg y ffprobe en el PATH. Vídeos MP4 o WebM de hasta 5 MB en portada (720p, 5–15 s recomendados) y 50 MB en el interior (1080p recomendado). Revisa los cambios en local antes de hacer commit.
+
 ## Automatización
 
 - Un `push` a `main` que modifica la aplicación valida el manifiesto, genera `dist/`, publica el resultado en S3 e invalida CloudFront.
