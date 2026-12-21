@@ -499,7 +499,16 @@
     "format": "vertical",
     "type": "video",
     "accent": "red",
-    "media": null,
+    "media": {
+      "cover": {
+        "type": "video",
+        "src": "/media/windows-11/portada-v1.mp4"
+      },
+      "main": {
+        "type": "video",
+        "src": "/media/windows-11/interior-v1.mp4"
+      }
+    },
     "link": null
   },
 
