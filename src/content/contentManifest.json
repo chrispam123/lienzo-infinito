@@ -509,7 +509,10 @@
         "src": "/media/windows-11/interior-v1.mp4"
       }
     },
-    "link": null
+    "link": {
+      "target": "_blank",
+      "href": "https://apps.microsoft.com/detail/9NZ0S24WFTBV?hl=neutral&gl=ES&ocid=pdpshare"
+    }
   },
 
 
